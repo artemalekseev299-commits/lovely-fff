@@ -3,259 +3,341 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Для тебя ❤️</title>
-  <!-- Подключаем SDK Telegram Mini Apps -->
+  <title>Люблю тебя, Амалия ❤️</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      background-color: #050505;
-      color: #ff4d6d;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 50% 42%, #19070e 0%, #050507 72%);
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      min-height: 100vh;
+      padding: 24px 16px 32px;
       overflow: hidden;
-      padding: 30px 15px 40px;
       user-select: none;
     }
 
-    /* Верхний меняющийся текст */
-    .header {
+    .top-bar {
       text-align: center;
-      height: 80px;
+      min-height: 54px;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      align-items: center;
       z-index: 2;
     }
 
-    #main-phrase {
-      font-size: 28px;
+    .active-lang {
+      font-size: 22px;
       font-weight: 700;
-      color: #ffffff;
-      text-shadow: 0 0 15px rgba(255, 77, 109, 0.8);
-      transition: opacity 0.5s ease, transform 0.5s ease;
+      letter-spacing: 0.3px;
+      color: #ffe5ec;
+      text-shadow: 0 0 18px rgba(255, 77, 109, 0.75);
+      transition: opacity 0.35s ease;
     }
 
-    #lang-label {
-      font-size: 14px;
-      color: #ff8fa3;
-      margin-top: 6px;
-      opacity: 0.8;
-      letter-spacing: 1px;
-      transition: opacity 0.5s ease;
+    .lang-sub {
+      font-size: 12px;
+      color: #ff9ebb;
+      margin-top: 3px;
+      opacity: 0.85;
     }
 
-    /* Контейнер для сердца */
-    .heart-wrapper {
+    .stage {
       position: relative;
       width: 100%;
-      max-width: 400px;
-      height: 360px;
+      max-width: 420px;
+      flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      animation: heartbeat 2.4s ease-in-out infinite;
     }
 
-    .word {
-      position: absolute;
-      white-space: nowrap;
-      font-weight: 600;
-      text-shadow: 0 0 8px rgba(255, 50, 80, 0.6);
-      transform: translate(-50%, -50%);
-      transition: color 0.5s ease;
-    }
-
-    @keyframes heartbeat {
-      0%, 100% { transform: scale(1); }
-      15% { transform: scale(1.06); }
-      30% { transform: scale(1); }
-      45% { transform: scale(1.04); }
-      60% { transform: scale(1); }
-    }
-
-    /* Нижняя кнопка */
-    .footer {
+    canvas {
       width: 100%;
-      max-width: 320px;
-      text-align: center;
+      height: 100%;
+      max-height: 520px;
+      display: block;
+      cursor: pointer;
+    }
+
+    .bottom-ui {
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
       z-index: 2;
     }
 
-    .btn {
-      display: inline-block;
-      width: 100%;
-      padding: 15px 24px;
-      background: linear-gradient(135deg, #ff4d6d, #c9184a);
-      color: #fff;
-      font-size: 17px;
+    .dedication {
+      font-size: 20px;
       font-weight: 600;
-      text-decoration: none;
+      color: #fff0f4;
+      text-align: center;
+      letter-spacing: 0.4px;
+      text-shadow: 0 0 16px rgba(255, 77, 109, 0.65);
+    }
+
+    .dedication span {
+      color: #ff6b8b;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px 22px;
       border: none;
       border-radius: 16px;
+      background: linear-gradient(135deg, #ff4d6d, #c9184a);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
       cursor: pointer;
-      box-shadow: 0 8px 25px rgba(255, 77, 109, 0.4);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 10px 26px rgba(255, 77, 109, 0.35);
+      transition: transform 0.15s ease;
     }
 
     .btn:active {
-      transform: scale(0.96);
-      box-shadow: 0 4px 12px rgba(255, 77, 109, 0.3);
-    }
-
-    .fade-out {
-      opacity: 0 !important;
-      transform: translateY(-6px);
+      transform: scale(0.97);
     }
   </style>
 </head>
 <body>
-
-  <div class="header">
-    <div id="main-phrase">Я тебя люблю ❤️</div>
-    <div id="lang-label">на русском</div>
+  <div class="top-bar">
+    <div class="active-lang" id="active-lang">Я тебя люблю</div>
+    <div class="lang-sub" id="lang-sub">русский • раскрытие по часовой</div>
   </div>
 
-  <div class="heart-wrapper" id="heart"></div>
+  <div class="stage">
+    <canvas id="heartCanvas"></canvas>
+  </div>
 
-  <div class="footer">
-    <button class="btn" id="open-btn">Открыть сюрприз ✨</button>
+  <div class="bottom-ui">
+    <div class="dedication">Люблю тебя, <span>Амалия</span> ❤️</div>
+    <button class="btn" id="open-btn">Открыть ✨</button>
   </div>
 
   <script>
-    // Инициализация Telegram Web App
     const tg = window.Telegram?.WebApp;
     if (tg) {
       tg.ready();
       tg.expand();
-      tg.setHeaderColor('#050505');
-      tg.setBackgroundColor('#050505');
+      tg.setHeaderColor('#050507');
+      tg.setBackgroundColor('#050507');
     }
 
-    // 👉 ЗАМЕНИ ЭТУ ССЫЛКУ НА СВОЮ
-    const TARGET_URL = "https://t.me/telegram"; 
+    // 👉 Замени на свою ссылку при необходимости
+    const TARGET_URL = "https://t.me/telegram";
 
     document.getElementById('open-btn').addEventListener('click', () => {
-      if (tg) {
+      if (tg?.HapticFeedback) {
         tg.HapticFeedback.impactOccurred('medium');
-        // Открывает ссылку внутри ТГ (или в браузере, если внешняя)
-        if (TARGET_URL.startsWith('https://t.me/')) {
-          tg.openTelegramLink(TARGET_URL);
-        } else {
-          tg.openLink(TARGET_URL);
-        }
+      }
+      if (tg && TARGET_URL.startsWith('https://t.me/')) {
+        tg.openTelegramLink(TARGET_URL);
+      } else if (tg) {
+        tg.openLink(TARGET_URL);
       } else {
         window.open(TARGET_URL, '_blank');
       }
     });
 
-    // Фразы для верхнего заголовка (сначала русский, потом остальные)
-    const headerPhrases = [
-      { text: "Я тебя люблю ❤️", lang: "на русском" },
-      { text: "I love you", lang: "на английском" },
-      { text: "Je t'aime", lang: "на французском" },
-      { text: "Ti amo", lang: "на итальянском" },
-      { text: "Ich liebe dich", lang: "на немецком" },
-      { text: "Te amo", lang: "на испанском" },
-      { text: "愛してる", lang: "на японском" },
-      { text: "사랑해", lang: "на корейском" },
-      { text: "Seni seviyorum", lang: "на турецком" },
-      { text: "ฉันรักเธอ", lang: "на тайском" },
-      { text: "Kocham cię", lang: "на польском" },
-      { text: "我爱你", lang: "на китайском" },
-      { text: "Σ' αγαπώ", lang: "на греческом" },
-      { text: "Eu te amo", lang: "на португальском" }
+    const PHRASES = [
+      { word: "Я тебя люблю", lang: "русский" },
+      { word: "I love you", lang: "английский" },
+      { word: "Je t'aime", lang: "французский" },
+      { word: "Ti amo", lang: "итальянский" },
+      { word: "Te amo", lang: "испанский" },
+      { word: "Ich liebe dich", lang: "немецкий" },
+      { word: "Eu te amo", lang: "португальский" },
+      { word: "愛してる", lang: "японский" },
+      { word: "사랑해", lang: "корейский" },
+      { word: "Seni seviyorum", lang: "турецкий" },
+      { word: "我爱你", lang: "китайский" },
+      { word: "Σ' αγαπώ", lang: "греческий" }
     ];
 
-    const wordsList = headerPhrases.map(item => item.text.replace(' ❤️', ''));
+    const canvas = document.getElementById('heartCanvas');
+    const ctx = canvas.getContext('2d');
+    const activeLangEl = document.getElementById('active-lang');
+    const langSubEl = document.getElementById('lang-sub');
 
-    // Смена верхнего текста каждые 2.5 секунды
-    let phraseIndex = 0;
-    const phraseEl = document.getElementById('main-phrase');
-    const langEl = document.getElementById('lang-label');
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let viewW = 360;
+    let viewH = 420;
 
-    setInterval(() => {
-      phraseEl.classList.add('fade-out');
-      langEl.classList.add('fade-out');
-
-      setTimeout(() => {
-        phraseIndex = (phraseIndex + 1) % headerPhrases.length;
-        phraseEl.textContent = headerPhrases[phraseIndex].text;
-        langEl.textContent = headerPhrases[phraseIndex].lang;
-        phraseEl.classList.remove('fade-out');
-        langEl.classList.remove('fade-out');
-      }, 450);
-    }, 2500);
-
-    // Генерация 3D-подобного сердца из текста
-    const heartContainer = document.getElementById('heart');
-    const particles = [];
-    const totalWords = 90;
-
-    // Параметрическая формула сердца
-    function getHeartPoint(t) {
-      const x = 16 * Math.pow(Math.sin(t), 3);
-      const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
-      return { x, y };
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      viewW = Math.max(280, rect.width);
+      viewH = Math.max(300, rect.height);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(viewW * dpr);
+      canvas.height = Math.round(viewH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    for (let i = 0; i < totalWords; i++) {
-      const el = document.createElement('span');
-      el.className = 'word';
-      el.textContent = wordsList[i % wordsList.length];
-      heartContainer.appendChild(el);
+    resize();
+    window.addEventListener('resize', resize);
 
-      particles.push({
-        el,
-        t: (i / totalWords) * Math.PI * 2,
-        speed: 0.004 + (Math.random() * 0.002),
-        scaleLayer: 0.55 + (i % 4) * 0.14, // несколько слоёв внутрь сердца
-        colorOffset: i * 10
+    // Параметрическая кривая сердца: s in [0..1] идёт по часовой стрелке от верхней ложбинки
+    function heartPoint(s, scaleX, scaleY) {
+      // Идём от вершины (0) -> вправо по дуге -> низ -> влево -> вершина (1)
+      const angle = s * Math.PI * 2;
+      const x = 16 * Math.pow(Math.sin(angle), 3);
+      const y = -(
+        13 * Math.cos(angle) -
+        5 * Math.cos(2 * angle) -
+        2 * Math.cos(3 * angle) -
+        Math.cos(4 * angle)
+      );
+      return {
+        x: viewW * 0.5 + x * scaleX,
+        y: viewH * 0.49 + y * scaleY
+      };
+    }
+
+    // Предрасчёт слоёв (внешний контур + 2 внутренних «лепестка» без наложений)
+    const LAYERS = [
+      { count: 28, radiusFactor: 1.0, fontSize: 13, alpha: 0.96, color: '#ff5c7c' },
+      { count: 18, radiusFactor: 0.72, fontSize: 11.5, alpha: 0.75, color: '#ff8fa3' },
+      { count: 10, radiusFactor: 0.44, fontSize: 10, alpha: 0.55, color: '#ffc2d1' }
+    ];
+
+    let cycleStart = performance.now();
+    const BLOOM_DURATION = 6800; // мс на раскрытие по часовой
+    const HOLD_DURATION = 2200;  // мс удержания полного бутона
+    const FADE_DURATION = 900;   // мс мягкого закрытия
+
+    canvas.addEventListener('click', () => {
+      cycleStart = performance.now();
+    });
+
+    function drawFrame(now) {
+      const totalCycle = BLOOM_DURATION + HOLD_DURATION + FADE_DURATION;
+      const elapsed = (now - cycleStart) % totalCycle;
+
+      let progress = 1;
+      let globalAlpha = 1;
+
+      if (elapsed < BLOOM_DURATION) {
+        progress = elapsed / BLOOM_DURATION;
+      } else if (elapsed < BLOOM_DURATION + HOLD_DURATION) {
+        progress = 1;
+      } else {
+        progress = 1;
+        globalAlpha = Math.max(0, 1 - (elapsed - BLOOM_DURATION - HOLD_DURATION) / FADE_DURATION);
+      }
+
+      // Первая треть раскрытия — русский, затем смена языков по ходу стрелки
+      const phraseIndex = elapsed < BLOOM_DURATION * 0.25
+        ? 0
+        : Math.min(
+            PHRASES.length - 1,
+            Math.floor(((elapsed - BLOOM_DURATION * 0.25) / (BLOOM_DURATION * 0.75)) * (PHRASES.length - 1)) + 1
+          );
+
+      const currentPhrase = PHRASES[phraseIndex];
+      if (activeLangEl.textContent !== currentPhrase.word) {
+        activeLangEl.textContent = currentPhrase.word;
+        langSubEl.textContent = `${currentPhrase.lang} • раскрытие по часовой`;
+      }
+
+      ctx.clearRect(0, 0, viewW, viewH);
+
+      const baseScale = Math.min(viewW / 38, viewH / 42);
+      const pulse = 1 + Math.sin(now * 0.0032) * 0.022;
+
+      // Тонкая направляющая «стрелка» раскрытия по часовой
+      const headS = progress;
+      const headPt = heartPoint(headS, baseScale * pulse, baseScale * pulse);
+
+      ctx.save();
+      ctx.globalAlpha = 0.28 * globalAlpha;
+      ctx.strokeStyle = '#ff4d6d';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      const steps = 120;
+      const maxStep = Math.max(1, Math.floor(steps * progress));
+      for (let i = 0; i <= maxStep; i++) {
+        const pt = heartPoint(i / steps, baseScale * pulse, baseScale * pulse);
+        if (i === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Отрисовка слов по слоям с проверкой минимальной дистанции, чтобы не пересекались
+      const placedBoxes = [];
+
+      LAYERS.forEach((layer, layerIdx) => {
+        const visibleCount = Math.floor(layer.count * progress);
+        ctx.save();
+        ctx.font = `600 ${layer.fontSize}px -apple-system, BlinkMacSystemFont, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        for (let i = 0; i < visibleCount; i++) {
+          const s = i / layer.count;
+          const pt = heartPoint(
+            s,
+            baseScale * layer.radiusFactor * pulse,
+            baseScale * layer.radiusFactor * pulse
+          );
+
+          // На внешнем слое первые слова — «Я тебя люблю», дальше чередуем языки
+          const phraseIdx = layerIdx === 0 && i < 4
+            ? 0
+            : (i + layerIdx * 3 + phraseIndex) % PHRASES.length;
+          const text = PHRASES[phraseIdx].word;
+
+          const textW = ctx.measureText(text).width + 10;
+          const textH = layer.fontSize + 5;
+
+          const overlaps = placedBoxes.some(b =>
+            Math.abs(b.x - pt.x) < (b.w + textW) * 0.46 &&
+            Math.abs(b.y - pt.y) < (b.h + textH) * 0.55
+          );
+          if (overlaps && layerIdx > 0) continue;
+
+          placedBoxes.push({ x: pt.x, y: pt.y, w: textW, h: textH });
+
+          const appear = Math.min(1, (progress * layer.count - i) * 1.8);
+          ctx.globalAlpha = layer.alpha * globalAlpha * Math.max(0.15, appear);
+          ctx.fillStyle = phraseIdx === 0 ? '#ffffff' : layer.color;
+          ctx.shadowColor = 'rgba(255, 77, 109, 0.55)';
+          ctx.shadowBlur = 10;
+          ctx.fillText(text, pt.x, pt.y);
+        }
+        ctx.restore();
       });
+
+      // Светящийся «бутон» на конце стрелки часов
+      if (progress < 0.995) {
+        ctx.save();
+        ctx.globalAlpha = 0.9 * globalAlpha;
+        ctx.fillStyle = '#ffccd5';
+        ctx.shadowColor = '#ff4d6d';
+        ctx.shadowBlur = 18;
+        ctx.beginPath();
+        ctx.arc(headPt.x, headPt.y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      requestAnimationFrame(drawFrame);
     }
 
-    let time = 0;
-    function animate() {
-      time += 0.015;
-      const width = heartContainer.offsetWidth;
-      const height = heartContainer.offsetHeight;
-      const scale = Math.min(width, height) / 36;
-
-      particles.forEach((p, i) => {
-        p.t += p.speed;
-        const pos = getHeartPoint(p.t);
-
-        const x = (width / 2) + pos.x * scale * p.scaleLayer;
-        const y = (height / 2) + pos.y * scale * p.scaleLayer;
-
-        // Плавная прозрачность и размер для эффекта объёма
-        const alpha = 0.35 + (p.scaleLayer * 0.6) * (0.7 + 0.3 * Math.sin(time + i));
-        const fontSize = 8 + p.scaleLayer * 5;
-
-        p.el.style.left = `${x}px`;
-        p.el.style.top = `${y}px`;
-        p.el.style.fontSize = `${fontSize}px`;
-        p.el.style.opacity = alpha.toFixed(2);
-
-        // Перелив оттенков от алого до нежно-розового
-        const hue = 340 + Math.sin(time * 0.8 + i * 0.1) * 15;
-        p.el.style.color = `hsl(${hue}, 100%, ${60 + (p.scaleLayer * 15)}%)`;
-      });
-
-      requestAnimationFrame(animate);
-    }
-
-    animate();
+    requestAnimationFrame(drawFrame);
   </script>
 </body>
 </html>
